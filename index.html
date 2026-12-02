@@ -111,6 +111,16 @@ h1 .sub em{font-style:normal;color:var(--bulb)}
 }
 .tk-who{display:block;margin-top:2px;font:600 1.2rem/1.1 var(--f-hand);opacity:.85;transform:rotate(-1.2deg)}
 
+/* botón de música */
+.musica{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;margin:10px auto 0;
+  padding:10px 18px;border-radius:999px;cursor:pointer;border:1.5px solid var(--line);
+  background:rgba(255,255,255,.07);color:var(--ink);font:600 .9rem/1.1 var(--f-body);
+}
+.musica:hover{background:rgba(255,255,255,.12)}
+.musica .ic{width:18px;height:18px}
+.musica[aria-pressed=true]{border-color:var(--bulb);color:var(--bulb)}
+
 /* calendario */
 .cal{padding-top:84px}
 .cal-inner{width:100%;max-width:560px;margin:0 auto;padding-block:8px 8px}
@@ -300,6 +310,7 @@ h1 .sub em{font-style:normal;color:var(--bulb)}
         <p class="lead">Pepa y Kun ayudaron a Lander a preparar 25 puertas con detallitos para ti. Cada una se abre solo en su día.</p>
         <button type="button" class="cta" id="enter">Ingresar</button>
         <p class="count" id="count"></p>
+        <button type="button" class="musica" aria-pressed="false" hidden><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg><span></span></button>
         <button type="button" class="prueba" aria-pressed="false" hidden></button>
       </div>
       <div class="snowfield">
@@ -334,6 +345,7 @@ h1 .sub em{font-style:normal;color:var(--bulb)}
           <li><svg class="ic"><use href="#i-heart"/></svg>Abierta</li>
           <li><span class="hoy">HOY</span>Puerta de hoy</li>
         </ul>
+        <button type="button" class="musica" aria-pressed="false" hidden><svg class="ic" aria-hidden="true"><use href="#i-note"/></svg><span></span></button>
         <button type="button" class="prueba" aria-pressed="false" hidden></button>
       </div>
       <div class="snowfield">
@@ -423,6 +435,7 @@ h1 .sub em{font-style:normal;color:var(--bulb)}
     <symbol id="i-house" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M10 21v-6h4v6"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
+    <symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
     <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   </defs>
@@ -448,13 +461,13 @@ var CATS = {
 /* Ideas de ejemplo: categoría, título, descripción, frase a mano. Día 1 = primer elemento. */
 var D = [
   ["ti","Un abrazo largo","Vale por uno de 20 segundos, para canjear en cuanto nos veamos.","¡Guau! Empezamos con lo mejor: un abrazo largo. Yo ya practiqué con mi almohada."],
-  ["detalle","Un pingüino Marinela","Un dulce para endulzar tu semana.","Un pingüino Marinela. Yo quería probar, pero dicen que el chocolate no es para perros. Qué injusticia."],
   ["detalle","Un ganchito de Jengi","Un presente chiquito para ti.","Un ganchito. Yo no uso, pero con mi collar de cascabel me veo igual de elegante."],
+  ["detalle","Un cuadernito de Snoopy","Para tus ideas y tus cosas bonitas.","Yo le pondría mis huellitas, pero me dijeron que no. Qué injusticia."],
   ["detalle","Una galletita saludable","Rica y sin culpa.","Una galleta saludable. Yo preferiría la otra, pero me voy a portar bien."],
   ["casa","Galletas navideñas","Sábado de cocina: las preparamos y decoramos juntos.","Yo ayudo desde abajo de la mesa, por si cae algo. Es un trabajo serio."],
   ["salida","Al cine, con canchita","Domingo de peli. Tú eliges cuál.","Yo me quedo guardando tu sitio en el sillón y vigilando la casa."],
   ["ti","Una carta para ti","Escrita a mano, para leer hoy.","Lander escribió una carta y yo la cuidé toda la noche. No me comí el papel."],
-  ["detalle","Un cuadernito de Snoopy","Para tus ideas y tus cosas bonitas.","Yo le pondría mis huellitas, pero me dijeron que no. Qué injusticia."],
+  ["detalle","Un pingüino Marinela","Un dulce para endulzar tu semana.","Un pingüino Marinela. Yo quería probar, pero dicen que el chocolate no es para perros. Qué injusticia."],
   ["detalle","Unos aretes navideños","Para estrenar en estas fiestas.","Yo ya tengo mi lacito rojo. Ahora tú los aretes y quedamos a juego."],
   ["detalle","Un chocolatito de Navidad","Un detalle dulce, solo para ti.","Yo solo oigo el papelito y ya me emociono."],
   ["ti","Vale por un favor","Lo que me pidas, lo hago.","Yo pediría masajito de orejas. ¡Pero el favor es tuyo!"],
@@ -739,7 +752,11 @@ function closeTicket(){
 }
 
 /* ====== eventos ====== */
-$("enter").addEventListener("click", function(){ show("calendar"); });
+$("enter").addEventListener("click", function(){
+  if (MS === "idle" && !prefOff()) musicStart();
+  show("calendar");
+});
+Array.prototype.forEach.call(document.querySelectorAll(".musica"), function(b){ b.addEventListener("click", musicToggle); });
 $("back").addEventListener("click", function(){ show("welcome"); });
 
 $("grid").addEventListener("click", function(e){
@@ -798,6 +815,95 @@ pruebaBtns().forEach(function(b){ b.addEventListener("click", function(){ setPre
 var rt;
 window.addEventListener("resize", function(){ clearTimeout(rt); rt=setTimeout(drawDeco,120); });
 
+/* ====== música (cajita de música con Web Audio, sin archivos) ====== */
+/* Melodías de dominio público. Cada nota: [número MIDI, duración en tiempos]; 0 = silencio. */
+var JB = [[76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],
+  [77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[76,1],[74,1],[74,1],[76,1],[74,2],[79,2],
+  [76,1],[76,1],[76,2],[76,1],[76,1],[76,2],[76,1],[79,1],[72,1.5],[74,.5],[76,4],
+  [77,1],[77,1],[77,1.5],[77,.5],[77,1],[76,1],[76,1],[76,.5],[76,.5],[79,1],[79,1],[77,1],[74,1],[72,4]];
+var SN = [[65,1.5],[67,.5],[65,1],[62,3],[65,1.5],[67,.5],[65,1],[62,3],[72,2],[72,1],[69,3],[70,2],[70,1],[65,2],[0,1],
+  [67,2],[67,1],[70,1.5],[69,.5],[67,1],[65,1.5],[67,.5],[65,1],[62,2],[0,1],
+  [67,2],[67,1],[70,1.5],[69,.5],[67,1],[65,1.5],[67,.5],[65,1],[62,3],
+  [72,2],[72,1],[75,1.5],[72,.5],[69,1],[70,3],[74,3],[70,1],[65,1],[62,1],[65,1.5],[63,.5],[60,1],[58,3]];
+var MS = "idle", AC = null, MG = null, loopEnd = 0, loopTimer = null, musicOK = true;
+var MVOL = 0.5;
+function prefOff(){ try{ return localStorage.getItem("adviento-musica") === "off"; }catch(e){ return false; } }
+function setPref(v){ try{ localStorage.setItem("adviento-musica", v); }catch(e){} }
+function bell(t, midi, dur, vel){
+  var f = 440*Math.pow(2,(midi-69)/12);
+  var len = Math.min(2.6, Math.max(0.9, dur*1.25));
+  var g = AC.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vel, t+0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+len);
+  g.connect(MG);
+  [[1,1,"sine"],[2,0.3,"sine"],[4.2,0.07,"sine"],[0.5,0.3,"triangle"]].forEach(function(p){
+    var o = AC.createOscillator(), pg = AC.createGain();
+    o.type = p[2]; o.frequency.value = f*p[0]; pg.gain.value = p[1];
+    o.connect(pg); pg.connect(g);
+    o.start(t); o.stop(t+len+0.05);
+  });
+}
+function playSeq(seq, t, beat, vel){
+  seq.forEach(function(n){ var d = n[1]*beat; if (n[0]) bell(t, n[0], d, vel); t += d; });
+  return t;
+}
+function scheduleLoop(t0){
+  var t = playSeq(JB, t0, 60/150, 0.2) + 1.6;
+  t = playSeq(SN, t, 60/70, 0.24) + 2.6;
+  loopEnd = t;
+}
+function musicStart(){
+  try{
+    var AX = window.AudioContext || window.webkitAudioContext;
+    if (!AX) throw new Error("sin audio");
+    AC = new AX();
+    if (AC.resume) AC.resume();
+    var comp = AC.createDynamicsCompressor();
+    MG = AC.createGain(); MG.gain.value = MVOL;
+    var dl = AC.createDelay(1), fb = AC.createGain(), wet = AC.createGain();
+    dl.delayTime.value = 0.27; fb.gain.value = 0.3; wet.gain.value = 0.3;
+    MG.connect(comp); MG.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(comp);
+    comp.connect(AC.destination);
+    scheduleLoop(AC.currentTime + 0.25);
+    loopTimer = setInterval(function(){
+      if (AC && AC.state === "running" && AC.currentTime > loopEnd - 2) scheduleLoop(loopEnd);
+    }, 800);
+    MS = "on";
+  }catch(e){
+    AC = null; musicOK = false;
+  }
+  syncMusic();
+}
+function musicSuspend(){
+  if (!AC) return;
+  try{ MG.gain.setTargetAtTime(0, AC.currentTime, 0.08); }catch(e){}
+  setTimeout(function(){ if (AC && MS !== "on") AC.suspend(); }, 350);
+}
+function musicResume(){
+  if (!AC) return;
+  AC.resume();
+  try{ MG.gain.setTargetAtTime(MVOL, AC.currentTime, 0.1); }catch(e){}
+}
+function musicToggle(){
+  if (MS === "idle"){ musicStart(); if (MS === "on") setPref("on"); }
+  else if (MS === "on"){ MS = "off"; setPref("off"); musicSuspend(); }
+  else { MS = "on"; setPref("on"); musicResume(); }
+  syncMusic();
+}
+function syncMusic(){
+  var txt = MS === "on" ? "Música: sí (toca para silenciar)" : (MS === "off" ? "Música: no (toca para activar)" : "Poner música navideña");
+  Array.prototype.forEach.call(document.querySelectorAll(".musica"), function(b){
+    b.hidden = !musicOK;
+    b.setAttribute("aria-pressed", MS === "on" ? "true" : "false");
+    b.querySelector("span").textContent = txt;
+  });
+}
+document.addEventListener("visibilitychange", function(){
+  if (!AC || MS !== "on") return;
+  if (document.hidden) AC.suspend(); else AC.resume();
+});
+
 /* ====== inicio ====== */
 load();
 fillPacks();
@@ -805,6 +911,7 @@ snow();
 renderAll();
 drawDeco();
 pruebaBtns().forEach(function(b){ b.hidden = !SHOW_PRUEBA; });
+syncMusic();
 syncPrueba();
 })();
 </script>
